@@ -4,7 +4,7 @@ button,a{font:inherit;color:inherit}button{cursor:pointer;background:#fffdf5;bor
 header{display:flex;align-items:center;justify-content:space-between;padding:calc(10px + env(safe-area-inset-top)) 16px 10px;border-bottom:1px solid #c5cdbd;gap:10px;background:#fbf8ef}
 h1,h2,p{margin:0}h1,h2{font-family:Georgia,"Songti SC","Noto Serif CJK SC",serif;line-height:1.2}h1{font-size:24px}h2{font-size:24px}
 header p,.sheet-head p,#precision{font-size:12px;color:#516558}header p{margin-top:3px}
-#map{flex:1;min-height:0;background:#edece3}.leaflet-container{font-family:inherit}.leaflet-control-attribution{font-size:8px}
+#map{flex:1;min-height:0;background:#edece3;isolation:isolate;z-index:0}.leaflet-container{font-family:inherit}.leaflet-control-attribution{font-size:8px}
 .spot{background:transparent;border:0}.spot span{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:50%;background:#9c3e29;border:3px solid #fffaf0;color:white;font:bold 16px Georgia,serif;box-shadow:0 2px 7px #35392d66}
 .spot.gold span{background:#97651c}.leaflet-tooltip.leaf-label{background:#fffdf5;color:#283d31;border:1px solid #c4ccbd;box-shadow:0 1px 3px #0002;border-radius:6px;font-weight:650;padding:2px 6px}
 .lake-label{color:#39717a;white-space:nowrap;font-size:13px;letter-spacing:.12em;text-shadow:0 0 3px white}.leaflet-control-zoom a{width:36px!important;height:36px!important;line-height:36px!important}

@@ -33,7 +33,7 @@
      const img=el('img');img.alt=ph.caption;img.loading=i?'lazy':'eager';img.src=ph.src;btn.append(img);btn.onclick=()=>showPhoto(ph,p);
      const cap=el('figcaption',(Number(ph.date.slice(0,4))<2026?'往年实拍 · ':'')+ph.date+' · '+ph.author+' · 图 '+ph.no);
      const src=el('a','小红书找原帖 ↗');src.href=ph.url;src.target='_blank';src.rel='noopener';cap.append(src);
-     fig.append(btn,cap,el('p',ph.caption));return fig;
+     fig.append(btn,cap,el('p',ph.caption.split('。')[0]+'。'));return fig;
    });
    $('photos').replaceChildren(...figures);$('sheet').hidden=false;document.querySelector('.sheet-body').scrollTop=0;$('name').focus({preventScroll:true});
  }
@@ -41,7 +41,9 @@
  points.forEach((p,i)=>{
    const n=i+1;
    const marker=L.marker([p.lat,p.lng],{title:p.name,alt:p.name,icon:L.divIcon({className:'spot '+(p.kind.includes('银杏')?'gold':''),html:'<span>'+n+'</span>',iconSize:[36,36],iconAnchor:[18,18]})});
-   marker.bindTooltip(p.name,{direction:'right',offset:[15,0],className:'leaf-label'});
+   const short={'湘湖罗家坞沿湖步道':'湘湖罗家坞','拱墅运河体育公园':'运河体育公园','朝晖公园银杏林':'朝晖银杏林'};
+   const side=p.name.includes('湘湖')?'left':'right';
+   marker.bindTooltip(short[p.name]||p.name,{permanent:true,direction:side,offset:[side==='left'?-15:15,0],className:'leaf-label'});
    marker.on('click',()=>openPlace(p,marker.getElement()));marks.push(marker);group.addLayer(marker);
    const b=el('button');b.append(el('b',n),document.createTextNode(p.name));b.onclick=()=>openPlace(p,b);$('picker').append(b);
  });

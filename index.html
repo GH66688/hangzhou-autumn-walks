@@ -4,7 +4,7 @@
 <meta name="theme-color" content="#f7f4e9"><meta name="robots" content="noindex,nofollow">
 <meta name="description" content="在地图上挑选杭州赏秋地点，点开看小红书实拍、拍摄日期与位置。">
 <title>杭州赏秋实拍地图</title>
-<link rel="stylesheet" href="assets/leaflet.css"><link rel="stylesheet" href="map.css">
+<link rel="stylesheet" href="assets/leaflet.css"><link rel="stylesheet" href="map.css?v=4p2">
 </head><body>
 <main>
  <header><div><h1>杭州赏秋实拍地图</h1><p id="summary"></p></div><button id="fit" type="button">总览</button></header>
@@ -16,7 +16,11 @@
   <p id="precision"></p><div class="actions"><button id="streets">看周边街道</button><a id="navigate" target="_blank" rel="noopener">高德导航 ↗</a></div></div>
  </section>
  <p id="status" role="status" hidden></p>
- <dialog id="viewer"><button id="closePhoto">关闭</button><img id="large" alt=""><p id="largeText"></p></dialog>
+ <div id="viewer" role="dialog" aria-modal="true" aria-label="实拍大图" hidden>
+  <img id="large" alt=""><div class="viewer-top"><button id="closePhoto">关闭</button><button id="fitPhoto">看全图</button></div>
+  <div class="viewer-bottom"><p id="largeText"></p><button id="retryPhoto" hidden>重试高清图</button>
+  <div id="paging"><button id="prevPhoto" aria-label="上一张">‹</button><span id="photoIndex"></span><button id="nextPhoto" aria-label="下一张">›</button></div></div>
+ </div>
 </main>
-<script src="assets/leaflet.js"></script><script src="assets/leaflet.markercluster.js"></script><script src="places.js"></script><script src="overview.js"></script><script src="map.js"></script>
+<script src="assets/leaflet.js"></script><script src="assets/leaflet.markercluster.js"></script><script src="places.js?v=4p2"></script><script src="overview.js"></script><script src="map.js?v=4p2"></script>
 </body></html>

@@ -18,11 +18,38 @@
  $('summary').textContent='杭州五区 · 精选 '+points.length+' 处 · 点图钉看实拍';
  function fullView(){map.fitBounds(bounds,{paddingTopLeft:[46,60],paddingBottomRight:[50,60],maxZoom:13,animate:false});}
  function closeSheet(focus=true){$('sheet').hidden=true;active=null;if(focus&&opener?.isConnected)opener.focus({preventScroll:true});}
- function showPhoto(photo,p){
-   $('large').src=photo.src;$('large').alt=photo.caption;$('largeText').textContent=p.name+' · '+photo.date+' · '+photo.author;
-   if(typeof $('viewer').showModal==='function')$('viewer').showModal();else $('viewer').setAttribute('open','');
+ let currentIndex=0,loadId=0,photoTrigger=null;
+ function showPhoto(i,retry=false){
+   const p=active, photo=p.photos[i], viewer=$('viewer'), large=$('large');
+   const request=++loadId;
+   currentIndex=i;
+   const card=document.querySelectorAll('.photo img')[i];
+   large.src=card.complete&&card.naturalWidth?card.currentSrc:photo.preview;
+   large.alt=photo.caption;
+   large.classList.remove('whole');
+   $('fitPhoto').textContent='看全图';
+   $('largeText').textContent=p.name+' · '+photo.date+' · '+photo.author;
+   $('retryPhoto').hidden=true;
+   $('photoIndex').textContent=(i+1)+' / '+p.photos.length;
+   $('paging').hidden=p.photos.length<2;
+   if(viewer.hidden){photoTrigger=document.activeElement;viewer.hidden=false;$('closePhoto').focus({preventScroll:true});}
+   const full=new Image();
+   full.onload=()=>{if(request===loadId)large.src=full.src;};
+   full.onerror=()=>{if(request===loadId)$('retryPhoto').hidden=false;};
+   full.src=photo.src+(retry?'?t='+Date.now():'');
  }
- function closePhoto(){if(typeof $('viewer').close==='function')$('viewer').close();else $('viewer').removeAttribute('open');$('large').removeAttribute('src');}
+ function closePhoto(){loadId++;$('viewer').hidden=true;$('large').removeAttribute('src');photoTrigger?.focus({preventScroll:true});}
+ function stepPhoto(delta){showPhoto((currentIndex+delta+active.photos.length)%active.photos.length);}
+ $('nextPhoto').onclick=()=>stepPhoto(1);$('prevPhoto').onclick=()=>stepPhoto(-1);
+ $('retryPhoto').onclick=()=>showPhoto(currentIndex,true);
+ $('fitPhoto').onclick=()=>{$('fitPhoto').textContent=$('large').classList.toggle('whole')?'铺满屏幕':'看全图';};
+ let swipe=null;
+ $('viewer').addEventListener('touchstart',e=>{swipe=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
+ $('viewer').addEventListener('touchend',e=>{
+   if(!swipe)return;
+   const dx=e.changedTouches[0].clientX-swipe[0],dy=e.changedTouches[0].clientY-swipe[1];
+   swipe=null;if(Math.abs(dx)>55&&Math.abs(dx)>1.5*Math.abs(dy)&&active.photos.length>1)stepPhoto(dx<0?1:-1);
+ },{passive:true});
  $('closePhoto').onclick=closePhoto;
  function openPlace(p,trigger){
    active=p;opener=trigger;
@@ -30,10 +57,17 @@
    $('precision').textContent=p.precision;$('navigate').href=p.amap;
    const figures=p.photos.map((ph,i)=>{
      const fig=el('figure');fig.className='photo';const btn=el('button');btn.setAttribute('aria-label','放大'+p.name+'照片 '+(i+1));
-     const img=el('img');img.alt=ph.caption;img.loading=i?'lazy':'eager';img.src=ph.src;btn.append(img);btn.onclick=()=>showPhoto(ph,p);
+     const img=el('img');img.alt=ph.caption;img.src=ph.preview;btn.append(img);btn.onclick=()=>showPhoto(i);
+     const again=el('button','重新加载照片');again.className='retry-card';again.hidden=true;
+     function loadCard(retry){
+       again.hidden=true;const card=new Image();
+       card.onload=()=>{img.src=card.src;};card.onerror=()=>{again.hidden=false;};
+       card.src=ph.thumb+(retry?'?t='+Date.now():'');
+     }
+     again.onclick=()=>loadCard(true);loadCard(false);
      const cap=el('figcaption',(Number(ph.date.slice(0,4))<2026?'往年实拍 · ':'')+ph.date+' · '+ph.author+' · 图 '+ph.no);
      const src=el('a','小红书找原帖 ↗');src.href=ph.url;src.target='_blank';src.rel='noopener';cap.append(src);
-     fig.append(btn,cap,el('p',ph.caption.split('。')[0]+'。'));return fig;
+     fig.append(btn,again,cap,el('p',ph.caption.split('。')[0]+'。'));return fig;
    });
    $('photos').replaceChildren(...figures);$('sheet').hidden=false;document.querySelector('.sheet-body').scrollTop=0;$('name').focus({preventScroll:true});
  }
@@ -54,7 +88,7 @@
    if(detailPromise)return detailPromise;
    $('status').textContent='正在加载街道…';$('status').hidden=false;
    detailPromise=(async()=>{
-     await Promise.all([window.AUTUMN_STREET_TILES||script('detail.js'),window.protomapsL||script('assets/street/protomaps-leaflet.js'),window.addAutumnStreetLayer||script('assets/street/streets.js')]);
+     await Promise.all([window.AUTUMN_STREET_TILES||script('detail.js?v=4p2'),window.protomapsL||script('assets/street/protomaps-leaflet.js'),window.addAutumnStreetLayer||script('assets/street/streets.js')]);
      window.addAutumnStreetLayer(map,()=>{});$('status').hidden=true;
    })().catch(()=>{detailPromise=null;$('status').textContent='街道加载失败，点此重试';$('status').onclick=streets;});
    return detailPromise;
@@ -62,5 +96,7 @@
  map.on('zoomend',()=>{if(map.getZoom()>overviewZoom&&map.getZoom()>=12)streets();if(map.getZoom()>=14)lakeNames.remove();else lakeNames.addTo(map);});
  $('streets').onclick=()=>{const p=active;if(!p)return;closeSheet(false);map.setView([p.lat,p.lng],16,{animate:false});streets();};
  $('close').onclick=()=>closeSheet();$('fit').onclick=()=>{closeSheet(false);fullView();};
- map.on('click',()=>{if(active)closeSheet(false);});document.addEventListener('keydown',event=>{if(event.key==='Escape'&&active&&!$('viewer').open)closeSheet();});
+ map.on('click',()=>{if(active)closeSheet(false);});document.addEventListener('keydown',event=>{
+   if(event.key==='Escape'){if(!$('viewer').hidden)closePhoto();else if(active)closeSheet();}
+ });
 })();

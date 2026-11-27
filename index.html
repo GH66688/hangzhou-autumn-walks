@@ -680,23 +680,24 @@ header p,.sheet-head p,#precision{font-size:12px;color:#516558}header p{margin-t
 #sheet{position:absolute;z-index:750;bottom:0;left:0;width:100%;display:flex;flex-direction:column;max-height:74%;background:#fffdf7;border-radius:18px 18px 0 0;box-shadow:0 -7px 25px #263d312e;padding-bottom:env(safe-area-inset-bottom)}
 [hidden],#sheet[hidden]{display:none!important}.sheet-head{padding:14px 17px 9px;display:flex;align-items:center;justify-content:space-between;gap:10px}.sheet-head p{margin-bottom:2px}#close{font-size:24px;line-height:1;padding:7px 11px}
 .sheet-body{overflow:auto;overscroll-behavior:contain;padding:0 17px 16px}.sheet-body>p{margin:2px 0 10px}#description{font-size:15px}
-.photo{margin:0 0 14px}.photo button{display:block;width:100%;border:0;border-radius:9px;overflow:hidden;padding:0;background:#ebe8db}.photo img{display:block;width:100%;height:clamp(175px,32vh,315px);object-fit:contain}.photo figcaption{margin-top:5px;font-size:13px;color:#40594a}.photo p{font-size:14px;margin-top:3px}.photo a{margin-left:8px;text-underline-offset:3px}
+.photo{margin:0 0 14px}.photo button{display:block;width:100%;border:0;border-radius:9px;overflow:hidden;padding:0;background:#ebe8db}.photo img{display:block;width:100%;height:auto;object-fit:contain}.photo figcaption{margin-top:5px;font-size:13px;color:#40594a}.photo p{font-size:14px;margin-top:3px}.photo a{margin-left:8px;text-underline-offset:3px}
 .actions{display:flex;gap:12px;align-items:center}.actions a{font-size:14px}.actions button{background:#234e3f;color:white}
 #status{position:absolute;z-index:800;left:50%;transform:translateX(-50%);top:84px;border-radius:6px;background:#fffdf4;padding:4px 10px;font-size:13px;white-space:nowrap}
 
 @media(min-width:760px){header{padding:14px 24px}#sheet{max-width:425px;max-height:80%;bottom:70px;left:20px;border-radius:16px}.leaflet-control-attribution{font-size:10px}}
 .photo>button:first-child{width:calc(100% + 34px);margin-inline:-17px;border-radius:0}
-.photo img{object-fit:cover}
+
 .photo .retry-card{width:auto;padding:5px 9px;margin-top:5px}
-#viewer{position:fixed;inset:0;z-index:2000;background:#10140f;color:white;overflow:hidden}
-#large{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover}
-#large.whole{object-fit:contain}
-.viewer-top,.viewer-bottom{position:absolute;left:0;right:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
-.viewer-top{top:0;padding:calc(12px + env(safe-area-inset-top)) 14px 26px;background:linear-gradient(#0009,transparent)}
-.viewer-bottom{bottom:0;padding:34px 14px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,#000b);font-size:13px}
+#viewer{position:fixed;inset:0;z-index:2000;background:#10140f;color:white;overflow:hidden;display:flex;flex-direction:column}
+#photoStage{flex:1;min-height:0;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}
+#large{display:block;width:100%;height:auto;flex:none;margin:auto 0;object-fit:contain}
+
+.viewer-top,.viewer-bottom{flex:none;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.viewer-top{padding:calc(8px + env(safe-area-inset-top)) 14px 8px}
+.viewer-bottom{padding:8px 14px calc(8px + env(safe-area-inset-bottom));font-size:13px}
 #viewer button{flex:none;border:1px solid #fff6;border-radius:24px;background:#171c18a8;color:white;min-height:42px}
 #paging{display:flex;align-items:center;gap:6px;white-space:nowrap}#paging button{min-width:40px;font-size:22px;padding:2px 8px}.image-state{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center;font-size:15px}.image-state button{margin-top:12px}
-.photo>button:first-child{min-height:clamp(175px,32vh,315px);color:#4a564b}
+.photo>button:first-child{color:#4a564b}.photo>button:first-child span{display:block;padding:68px 0}
 #first-screen{padding:24px 18px;font-size:16px;line-height:2.25}#first-screen a{display:block}
 </style>
 </head><body>
@@ -711,7 +712,8 @@ header p,.sheet-head p,#precision{font-size:12px;color:#516558}header p{margin-t
  </section>
  <p id="status" role="status" hidden></p>
  <div id="viewer" role="dialog" aria-modal="true" aria-label="实拍大图" hidden>
-  <img id="large" alt="" hidden><div class="viewer-top"><button id="closePhoto">关闭</button><button id="fitPhoto">看全图</button></div>
+  <div class="viewer-top"><button id="closePhoto">关闭</button></div>
+  <div id="photoStage"><img id="large" alt="" hidden></div>
   <div class="image-state"><p id="photoState" role="status"></p><button id="retryPhoto" hidden>重新加载高清图</button></div>
   <div class="viewer-bottom"><p id="largeText"></p>
   <div id="paging"><button id="prevPhoto" aria-label="上一张">‹</button><span id="photoIndex"></span><button id="nextPhoto" aria-label="下一张">›</button></div></div>
@@ -751,8 +753,7 @@ header p,.sheet-head p,#precision{font-size:12px;color:#516558}header p{margin-t
    clearTimeout(slowTimer);large.hidden=true;large.removeAttribute('src');
    const state=$('photoState');state.hidden=false;state.textContent='正在加载高清图…';
    large.alt=photo.caption;
-   large.classList.remove('whole');
-   $('fitPhoto').textContent='看全图';
+   photoStage.scrollTop=0;
    $('largeText').textContent=p.name+' · '+photo.date+' · '+photo.author;
    $('retryPhoto').hidden=true;
    $('photoIndex').textContent=(i+1)+' / '+p.photos.length;
@@ -771,7 +772,6 @@ header p,.sheet-head p,#precision{font-size:12px;color:#516558}header p{margin-t
  function stepPhoto(delta){showPhoto((currentIndex+delta+active.photos.length)%active.photos.length);}
  $('nextPhoto').onclick=()=>stepPhoto(1);$('prevPhoto').onclick=()=>stepPhoto(-1);
  $('retryPhoto').onclick=()=>showPhoto(currentIndex,true);
- $('fitPhoto').onclick=()=>{$('fitPhoto').textContent=$('large').classList.toggle('whole')?'铺满屏幕':'看全图';};
  let swipe=null;
  $('viewer').addEventListener('touchstart',e=>{swipe=e.touches.length===1?[e.touches[0].clientX,e.touches[0].clientY]:null;},{passive:true});
  $('viewer').addEventListener('touchend',e=>{

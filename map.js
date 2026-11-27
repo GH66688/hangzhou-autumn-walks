@@ -48,6 +48,7 @@
    const b=el('button');b.append(el('b',n),document.createTextNode(p.name));b.onclick=()=>openPlace(p,b);$('picker').append(b);
  });
  map.addLayer(group);fullView();overviewZoom=map.getZoom();
+ L.control.scale({imperial:false,maxWidth:70}).addTo(map);
  function script(src){return new Promise((resolve,reject)=>{const s=document.createElement('script');s.src=src;s.onload=resolve;s.onerror=()=>{s.remove();reject(Error(src))};document.head.append(s)});}
  function streets(){
    if(detailPromise)return detailPromise;
